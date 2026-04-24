@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lamborghini Offline Racing</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(120deg, #000, #111, #222);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    padding: 15px;
+    color: #ffcc00;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    background: #ffcc00;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ff9900;
+}
+
+canvas {
+    background: #1a1a1a;
+    display: none;
+    margin: 10px auto;
+    border: 3px solid #ffcc00;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏁 LAMBORGHINI OFFLINE GAMES 🏁</h1>
+
+<button onclick="startGame()">Start Racing</button>
+<button onclick="backMenu()">Menu</button>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let playerX = 160;
+let enemyX = 100;
+let enemyY = -120;
+let speed = 5;
+let score = 0;
+let running = false;
+
+// Controls
+document.addEventListener("keydown", e => {
+    if (!running) return;
+    if (e.key === "ArrowLeft" && playerX > 0) playerX -= 20;
+    if (e.key === "ArrowRight" && playerX < 340) playerX += 20;
+});
+
+// Lamborghini-style car drawing
+function drawLambo(x, y, color) {
+    // body (sporty shape)
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y + 60);
+    ctx.lineTo(x + 10, y + 20);
+    ctx.lineTo(x + 40, y + 10);
+    ctx.lineTo(x + 60, y + 20);
+    ctx.lineTo(x + 70, y + 60);
+    ctx.closePath();
+    ctx.fill();
+
+    // roof
+    ctx.fillStyle = "#333";
+    ctx.fillRect(x + 20, y + 25, 30, 15);
+
+    // wheels
+    ctx.fillStyle = "black";
+    ctx.fillRect(x + 10, y + 55, 12, 10);
+    ctx.fillRect(x + 48, y + 55, 12, 10);
+}
+
+// Game loop
+function loop() {
+    if (!running) return;
+
+    ctx.clearRect(0,0,400,500);
+
+    // road
+    ctx.fillStyle = "#333";
+    ctx.fillRect(150,0,100,500);
+
+    // lane lines
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 500; i += 40) {
+        ctx.fillRect(198, i, 4, 20);
+    }
+
+    // player Lamborghini
+    drawLambo(playerX, 400, "gold");
+
+    // enemy Lamborghini
+    enemyY += speed;
+    drawLambo(enemyX, enemyY, "red");
+
+    if (enemyY > 500) {
+        enemyY = -120;
+        enemyX = Math.random() * 300;
+        score++;
+        speed += 0.3;
+    }
+
+    // collision
+    if (
+        enemyY + 60 > 400 &&
+        enemyX < playerX + 60 &&
+        enemyX + 60 > playerX
+    ) {
+        alert("💥 Crash! Score: " + score);
+        running = false;
+        return;
+    }
+
+    ctx.fillStyle = "white";
+    ctx.fillText("Score: " + score, 10, 20);
+
+    requestAnimationFrame(loop);
+}
+
+// start
+function startGame() {
+    canvas.style.display = "block";
+    running = true;
+    score = 0;
+    playerX = 160;
+    enemyY = -120;
+    speed = 5;
+    loop();
+}
+
+// menu
+function backMenu() {
+    running = false;
+    canvas.style.display = "none";
+}
+</script>
+
+</body>
+</html>
